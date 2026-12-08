@@ -35,9 +35,11 @@ export class LoginComponent {
   onLogin() {
     this.isLoading = true;
     this.errorMessage = '';
-    
+    const email = (this.credentials.email || '').trim();
+    this.credentials.email = email;
+
     this.authService.login({
-      email: this.credentials.email,
+      email,
       password: this.credentials.password
     }).subscribe({
       next: (res) => {
@@ -45,9 +47,11 @@ export class LoginComponent {
         // Navigate to select-boutique to handle multiple boutiques or no boutique
         this.router.navigate(['/main/select-boutique']);
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        this.errorMessage = 'Identifiants invalides. Veuillez réessayer.';
+        this.errorMessage = (err?.status === 0 || err?.status === 502 || err?.status === 503 || err?.status === 504)
+          ? 'Serveur temporairement indisponible. Vérifiez votre connexion et réessayez.'
+          : 'Identifiants invalides. Veuillez réessayer.';
       }
     });
   }
