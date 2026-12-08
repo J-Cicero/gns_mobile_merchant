@@ -63,6 +63,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/main/history/history.component').then(m => m.HistoryComponent)
       },
       {
+        path: 'liquidation',
+        canActivate: [BoutiqueGuard],
+        loadComponent: () => import('./features/main/liquidation/liquidation.component').then(m => m.LiquidationComponent)
+      },
+      {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'

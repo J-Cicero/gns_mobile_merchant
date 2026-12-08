@@ -28,4 +28,5 @@ export interface TransactionResponse {
   deductedFromStudentBourse: boolean;
   status: TransactionStatut;
   createdAt: string;
+  liquidationTrackingId?: string | null;
 }

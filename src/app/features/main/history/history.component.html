@@ -5,9 +5,16 @@
 
   <div class="px-5 py-6 min-h-screen">
 
-    <div class="mb-6">
-      <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Historique</h1>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Toutes vos transactions validées</p>
+    <div class="mb-6 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Historique</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Toutes vos transactions validées</p>
+      </div>
+      <a routerLink="/main/liquidation"
+         class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors shrink-0">
+        <ion-icon name="wallet-outline" class="text-sm"></ion-icon>
+        <span>Liquider</span>
+      </a>
     </div>
 
     <!-- Loading State -->
@@ -58,9 +65,13 @@
                 +{{ (tx.amountCredited || tx.amount || 0) | number:'1.0-0':'fr-FR' }}
                 <span class="text-xs font-bold">FCFA</span>
               </p>
-              <span *ngIf="!tx.retrievedByBoutique"
+              <span *ngIf="!tx.retrievedByBoutique && !tx.liquidationTrackingId"
                 class="inline-block mt-1 px-2 py-0.5 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[10px] font-black rounded-full uppercase tracking-wider">
-                En attente
+                À liquider
+              </span>
+              <span *ngIf="!tx.retrievedByBoutique && tx.liquidationTrackingId"
+                class="inline-block mt-1 px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-[10px] font-black rounded-full uppercase tracking-wider">
+                En attente banque
               </span>
               <span *ngIf="tx.retrievedByBoutique"
                 class="inline-block mt-1 px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-black rounded-full uppercase tracking-wider">

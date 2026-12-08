@@ -259,6 +259,7 @@ export class CaisseComponent implements OnInit, OnDestroy, ViewWillEnter {
           3000
         );
         this.resetPayment();
+        await this.router.navigate(['/main/dashboard']);
       },
       error: async (err: any) => {
         this.isLoading = false;

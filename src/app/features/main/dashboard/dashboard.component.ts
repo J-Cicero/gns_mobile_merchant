@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IonContent, IonRefresher, IonRefresherContent, IonIcon, ViewWillEnter  } from '@ionic/angular/standalone';
 import { RouterModule, Router } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { trendingUpOutline, walletOutline, checkmarkCircleOutline, locationOutline, navigateOutline, personOutline, flash, cashOutline } from 'ionicons/icons';
+import { trendingUpOutline, walletOutline, checkmarkCircleOutline, locationOutline, navigateOutline, personOutline, flash, cashOutline, chevronForwardOutline } from 'ionicons/icons';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -45,7 +45,7 @@ export class DashboardComponent implements OnInit, OnDestroy, ViewWillEnter {
     private authService: AuthService,
     private router: Router
   ) {
-    addIcons({ trendingUpOutline, walletOutline, checkmarkCircleOutline, locationOutline, navigateOutline, personOutline, flash });
+    addIcons({ trendingUpOutline, walletOutline, checkmarkCircleOutline, locationOutline, navigateOutline, personOutline, flash, cashOutline, chevronForwardOutline });
   }
 
   ngOnInit() {

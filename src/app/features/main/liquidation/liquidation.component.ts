@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonIcon, IonModal, IonRefresher, IonRefresherContent, IonSpinner, ToastController, ViewWillEnter } from '@ionic/angular/standalone';
@@ -8,10 +8,12 @@ import { LiquidationService } from '../../../core/services/liquidation.service';
 import { LiquidationRequest, LiquidationResponse } from '../../../core/models/liquidation.model';
 import { TransactionResponse } from '../../../core/models/transaction.model';
 import { Page } from '../../../core/models/page.model';
+import { Subscription } from 'rxjs';
+import { distinctUntilChanged } from 'rxjs/operators';
 import { addIcons } from 'ionicons';
 import {
   walletOutline, timeOutline, checkmarkCircleOutline, alertCircleOutline,
-  documentTextOutline, closeOutline, cashOutline, checkboxOutline,
+  documentTextOutline, closeOutline, close, cashOutline, checkboxOutline,
   squareOutline, chevronForwardOutline, trendingUpOutline
 } from 'ionicons/icons';
 
@@ -22,17 +24,14 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonIcon, IonModal, IonRefresher, IonRefresherContent, IonSpinner]
 })
-export class LiquidationComponent implements OnInit, ViewWillEnter {
+export class LiquidationComponent implements OnInit, OnDestroy, ViewWillEnter {
 
   boutiqueBalance: number = 0;
   boutiqueName: string = '';
-  
-  /** Toutes les ventes non encore liquidées (retrievedByBoutique == false) */
+
   pendingTransactions: TransactionResponse[] = [];
-  
-  /** IDs des transactions sélectionnées par le marchand */
   selectedIds: Set<string> = new Set();
-  
+
   isLoading = true;
   isSubmitting = false;
   selectedBoutiqueId: string | null = null;
@@ -40,6 +39,8 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
   showReceipt: boolean = false;
   lastLiquidation: LiquidationResponse | null = null;
   liquidationHistory: LiquidationResponse[] = [];
+
+  private boutiqueSub?: Subscription;
 
   constructor(
     private merchantService: MerchantService,
@@ -49,18 +50,31 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
   ) {
     addIcons({
       walletOutline, timeOutline, checkmarkCircleOutline, alertCircleOutline,
-      documentTextOutline, closeOutline, cashOutline, checkboxOutline,
+      documentTextOutline, closeOutline, close, cashOutline, checkboxOutline,
       squareOutline, chevronForwardOutline, trendingUpOutline
     });
   }
 
   ngOnInit() {
+    this.boutiqueSub = this.merchantService.selectedBoutiqueId$
+      .pipe(distinctUntilChanged())
+      .subscribe(id => {
+        if (id && id !== this.selectedBoutiqueId) {
+          this.selectedBoutiqueId = id;
+          this.loadData();
+        }
+      });
+
     this.selectedBoutiqueId = this.merchantService.getSelectedBoutiqueId();
     if (this.selectedBoutiqueId) {
       this.loadData();
     } else {
       this.isLoading = false;
     }
+  }
+
+  ngOnDestroy() {
+    this.boutiqueSub?.unsubscribe();
   }
 
   ionViewWillEnter() {
@@ -71,10 +85,15 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
   }
 
   loadData() {
+    if (!this.selectedBoutiqueId) {
+      this.isLoading = false;
+      return;
+    }
+
     this.isLoading = true;
     this.selectedIds.clear();
 
-    this.merchantService.getBoutiqueById(this.selectedBoutiqueId!).subscribe({
+    this.merchantService.getBoutiqueById(this.selectedBoutiqueId).subscribe({
       next: (boutique) => {
         this.boutiqueBalance = Number((boutique as any).solde ?? boutique.balance) || 0;
         this.boutiqueName = boutique.name || '';
@@ -82,9 +101,9 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
 
         this.transactionService.getSalesHistory(this.selectedBoutiqueId!, 0, 100).subscribe({
           next: (res: Page<TransactionResponse>) => {
-            // Transactions VALIDE non encore liquidées (retrievedByBoutique == false ou absent)
             this.pendingTransactions = (res.content || []).filter(
-              (tx: any) => tx.status === 'VALIDE' && !(tx.retrievedByBoutique)
+              (tx: TransactionResponse) =>
+                tx.status === 'VALIDE' && !tx.retrievedByBoutique && !tx.liquidationTrackingId
             );
             this.isLoading = false;
           },
@@ -151,8 +170,9 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
 
     this.isSubmitting = true;
     const request: LiquidationRequest = {
+      boutiqueTrackingId: this.selectedBoutiqueId,
       amountToLiquidate: this.selectedTotal,
-      boutiqueTrackingId: this.selectedBoutiqueId
+      transactionTrackingIds: Array.from(this.selectedIds)
     };
 
     this.merchantService.requestLiquidation(request).subscribe({
@@ -184,9 +204,14 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
     setTimeout(() => event.target.complete(), 1200);
   }
 
+  isPaidStatus(status: string): boolean {
+    return status === 'PAYE' || status === 'VALIDEE';
+  }
+
   getStatusLabel(status: string): string {
     switch (status) {
-      case 'EN_ATTENTE': return 'En attente';
+      case 'EN_ATTENTE': return 'En attente banque';
+      case 'PAYE': return 'Payée';
       case 'VALIDEE': return 'Validée';
       case 'REJETEE': return 'Rejetée';
       default: return status;
@@ -197,4 +222,3 @@ export class LiquidationComponent implements OnInit, ViewWillEnter {
     return new Intl.NumberFormat('fr-FR').format(value || 0);
   }
 }
-

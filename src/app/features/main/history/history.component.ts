@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonContent, IonIcon, IonRefresher, IonRefresherContent, IonInfiniteScroll, IonInfiniteScrollContent, ViewWillEnter } from '@ionic/angular/standalone';
 import { RouterModule } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, cashOutline, timeOutline, alertCircleOutline } from 'ionicons/icons';
+import { arrowBackOutline, cashOutline, timeOutline, alertCircleOutline, walletOutline } from 'ionicons/icons';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { TransactionResponse, TransactionStatut } from '../../../core/models/transaction.model';
@@ -29,7 +29,7 @@ export class HistoryComponent implements OnInit, ViewWillEnter {
     private transactionService: TransactionService,
     private merchantService: MerchantService
   ) {
-    addIcons({ arrowBackOutline, cashOutline, timeOutline, alertCircleOutline });
+    addIcons({ arrowBackOutline, cashOutline, timeOutline, alertCircleOutline, walletOutline });
   }
 
   ngOnInit() {}

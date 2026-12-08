@@ -54,7 +54,7 @@
       </div>
 
       <!-- Stats Cards -->
-      <div class="mb-6 animate-fade-in-up" style="animation-delay: 100ms;">
+      <div class="mb-4 animate-fade-in-up" style="animation-delay: 100ms;">
         <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-between">
           <div>
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Ventes du jour</span>
@@ -66,11 +66,27 @@
         </div>
       </div>
 
+      <!-- Action Liquidation -->
+      <a routerLink="/main/liquidation"
+         class="mb-6 bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-between hover:border-blue-200 transition-colors animate-fade-in-up"
+         style="animation-delay: 150ms;">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <ion-icon name="wallet-outline" class="text-xl"></ion-icon>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white">Liquidation</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Regrouper vos ventes pour retrait</p>
+          </div>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="text-lg text-slate-400"></ion-icon>
+      </a>
+
       <!-- Recent Transactions / Sales History -->
       <div class="animate-fade-in-up" style="animation-delay: 200ms;">
         <div class="flex justify-between items-center mb-4">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Ventes Récentes</h3>
-          <a routerLink="/main/sales-history" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">Voir tout</a>
+          <a routerLink="/main/history" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">Voir tout</a>
         </div>
 
         <div class="space-y-3">
