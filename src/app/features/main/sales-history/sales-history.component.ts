@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule, ViewWillEnter } from '@ionic/angular';
+import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { RouterModule } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, cashOutline, timeOutline, alertCircleOutline } from 'ionicons/icons';
@@ -14,7 +14,7 @@ import { Page } from '../../../core/models/page.model';
   templateUrl: './sales-history.component.html',
   styleUrls: ['./sales-history.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, RouterModule],
+  imports: [CommonModule, RouterModule, IonContent, IonIcon],
 })
 export class SalesHistoryComponent implements OnInit, ViewWillEnter {
   transactions: TransactionResponse[] = [];

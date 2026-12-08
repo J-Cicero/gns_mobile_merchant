@@ -1,7 +1,7 @@
 import { Component, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
+import { IonContent, IonIcon, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonRadio, IonRadioGroup, ToastController, ViewWillEnter } from '@ionic/angular/standalone';
 import { Router, RouterModule } from '@angular/router';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -17,7 +17,7 @@ import { addOutline, storefrontOutline, locationOutline, closeOutline, navigateO
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, RouterModule, FormsModule]
+  imports: [CommonModule, RouterModule, FormsModule, IonContent, IonIcon, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonRadio, IonRadioGroup]
 })
 export class ProfileComponent implements OnInit, ViewWillEnter {
 

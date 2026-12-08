@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController } from '@ionic/angular';
+import { IonContent, NavController } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,7 +13,7 @@ import { Bank } from '../../../core/models/bank.model'; // Assuming a Bank model
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonContent]
 })
 export class RegisterComponent implements OnInit {
 

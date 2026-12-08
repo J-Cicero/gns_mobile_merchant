@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular';
+import { IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,7 +13,7 @@ import { storefrontOutline, addCircleOutline, logOutOutline } from 'ionicons/ico
   templateUrl: './create-boutique.component.html',
   styleUrls: ['./create-boutique.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule]
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonSpinner]
 })
 export class CreateBoutiqueComponent implements OnInit {
   newBoutique = {

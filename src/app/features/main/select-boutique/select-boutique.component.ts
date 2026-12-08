@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
+import { IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,7 +13,7 @@ import { storefrontOutline, logOutOutline, chevronForwardOutline } from 'ionicon
   templateUrl: './select-boutique.component.html',
   styleUrls: ['./select-boutique.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule]
+  imports: [CommonModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonSpinner]
 })
 export class SelectBoutiqueComponent implements OnInit {
   boutiques: Boutique[] = [];

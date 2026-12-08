@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule, NavController } from '@ionic/angular';
+import { IonContent, IonIcon, IonSpinner, NavController } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service'; // Use merchant's AuthService
@@ -10,7 +10,7 @@ import { personOutline, lockClosedOutline, flash, arrowForward, alertCircle, eye
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, IonContent, IonIcon, IonSpinner],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })

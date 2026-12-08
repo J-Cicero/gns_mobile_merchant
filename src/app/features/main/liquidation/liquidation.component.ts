@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
+import { IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonIcon, IonModal, IonRefresher, IonRefresherContent, IonSpinner, ToastController, ViewWillEnter } from '@ionic/angular/standalone';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { TransactionService } from '../../../core/services/transaction.service';
 import { LiquidationService } from '../../../core/services/liquidation.service';
@@ -20,7 +20,7 @@ import {
   templateUrl: './liquidation.component.html',
   styleUrls: ['./liquidation.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonIcon, IonModal, IonRefresher, IonRefresherContent, IonSpinner]
 })
 export class LiquidationComponent implements OnInit, ViewWillEnter {
 

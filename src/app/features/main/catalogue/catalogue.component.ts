@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
+import { IonContent, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, ToastController, ViewWillEnter } from '@ionic/angular/standalone';
 import { MerchantService } from '../../../core/services/merchant.service';
 import { Produit } from '../../../core/models/boutique.model';
 import { ProductRequest } from '../../../core/models/product.model';
@@ -13,7 +13,7 @@ import { distinctUntilChanged } from 'rxjs/operators';
   templateUrl: './catalogue.component.html',
   styleUrls: ['./catalogue.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule]
+  imports: [CommonModule, FormsModule, IonContent, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton]
 })
 export class CatalogueComponent implements OnInit, OnDestroy, ViewWillEnter {
 
