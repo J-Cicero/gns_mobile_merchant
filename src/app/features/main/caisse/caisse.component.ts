@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, NgZone, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
@@ -56,7 +56,8 @@ export class CaisseComponent implements OnInit, OnDestroy, ViewWillEnter {
     private merchantService: MerchantService,
     private transactionService: TransactionService,
     private authService: AuthService,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private ngZone: NgZone
   ) {
     addIcons({ qrCodeOutline, cashOutline, alertCircleOutline, checkmarkCircleOutline, closeCircleOutline });
   }
@@ -139,67 +140,69 @@ export class CaisseComponent implements OnInit, OnDestroy, ViewWillEnter {
     this.isScanning = false;
   }
 
-  async onCodeResult(resultString: string) {
-    // ✅ Un seul scan par paiement
-    if (this.qrAlreadyUsed) return;
-    this.qrAlreadyUsed = true;
-    this.isScanning = false;
+  onCodeResult(resultString: string) {
+    this.ngZone.run(async () => {
+      // ✅ Un seul scan par paiement
+      if (this.qrAlreadyUsed) return;
+      this.qrAlreadyUsed = true;
+      this.isScanning = false;
 
-    try {
-      let studentTrackingId = resultString;
-      let studentName = 'l\'étudiant';
+      try {
+        let studentTrackingId = resultString;
+        let studentName = 'l\'étudiant';
 
-      if (resultString.startsWith('{')) {
-        const payload = JSON.parse(resultString);
+        if (resultString.startsWith('{')) {
+          const payload = JSON.parse(resultString);
 
-        if (payload.type !== 'PAYMENT') {
-          await this.showToast('QR Code non valide pour un paiement.', 'danger', 'alert-circle-outline');
+          if (payload.type !== 'PAYMENT') {
+            await this.showToast('QR Code non valide pour un paiement.', 'danger', 'alert-circle-outline');
+            this.qrAlreadyUsed = false;
+            return;
+          }
+          studentTrackingId = payload.studentId || payload.senderTrackingId || payload.studentTrackingId;
+          // Récupérer le nom si présent dans le payload
+          if (payload.firstName || payload.name) {
+            studentName = payload.firstName ? `${payload.firstName} ${payload.lastName || ''}`.trim() : payload.name;
+          }
+        }
+
+        if (!studentTrackingId) {
+          await this.showToast('QR Code invalide ou illisible. Veuillez réessayer.', 'danger', 'alert-circle-outline');
           this.qrAlreadyUsed = false;
           return;
         }
-        studentTrackingId = payload.studentId || payload.senderTrackingId || payload.studentTrackingId;
-        // Récupérer le nom si présent dans le payload
-        if (payload.firstName || payload.name) {
-          studentName = payload.firstName ? `${payload.firstName} ${payload.lastName || ''}`.trim() : payload.name;
-        }
-      }
 
-      if (!studentTrackingId) {
-        await this.showToast('QR Code invalide ou illisible. Veuillez réessayer.', 'danger', 'alert-circle-outline');
-        this.qrAlreadyUsed = false;
-        return;
-      }
+        this.scannedStudentId = studentTrackingId;
+        this.scannedStudentName = studentName;
 
-      this.scannedStudentId = studentTrackingId;
-      this.scannedStudentName = studentName;
-
-      // ✅ Toast de confirmation de scan
-      await this.showToast(
-        `✅ QR Code de ${studentName} scanné avec succès`,
-        'success',
-        'checkmark-circle-outline',
-        2000
-      );
-
-      // ✅ Ouvrir le modal PIN directement
-      this.pinAttempts = 0;
-      this.studentPin = '';
-      this.isPinModalOpen = true;
-
-    } catch (e) {
-      // Si le résultat n'est pas du JSON, c'est directement l'ID
-      if (resultString && resultString.trim().length > 0) {
-        this.scannedStudentId = resultString.trim();
-        this.scannedStudentName = 'l\'étudiant';
-        await this.showToast(`✅ QR Code scanné avec succès`, 'success', 'checkmark-circle-outline', 2000);
+        // ✅ Ouvrir le modal PIN immédiatement
         this.pinAttempts = 0;
         this.studentPin = '';
         this.isPinModalOpen = true;
-      } else {
-        await this.showToast('QR Code invalide. Veuillez réessayer.', 'danger', 'alert-circle-outline');
-        this.qrAlreadyUsed = false;
+
+        // ✅ Toast de confirmation de scan
+        this.showToast(
+          `✅ QR Code de ${studentName} scanné avec succès`,
+          'success',
+          'checkmark-circle-outline',
+          2000
+        );
+
+      } catch (e) {
+        // Si le résultat n'est pas du JSON, c'est directement l'ID
+        if (resultString && resultString.trim().length > 0) {
+          this.scannedStudentId = resultString.trim();
+          this.scannedStudentName = 'l\'étudiant';
+          this.pinAttempts = 0;
+          this.studentPin = '';
+          this.isPinModalOpen = true;
+          this.showToast(`✅ QR Code scanné avec succès`, 'success', 'checkmark-circle-outline', 2000);
+        } else {
+          await this.showToast('QR Code invalide. Veuillez réessayer.', 'danger', 'alert-circle-outline');
+          this.qrAlreadyUsed = false;
+        }
       }
-    }
+    });
   }
 
   closePinModal() {

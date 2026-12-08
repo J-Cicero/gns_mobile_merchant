@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
@@ -49,7 +49,8 @@ export class ProfileComponent implements OnInit, ViewWillEnter {
     private themeService: ThemeService,
     private authService: AuthService,
     private merchantService: MerchantService,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private ngZone: NgZone
   ) {
     addIcons({ addOutline, storefrontOutline, locationOutline, closeOutline, navigateOutline, checkmarkCircleOutline });
   }
@@ -178,8 +179,8 @@ export class ProfileComponent implements OnInit, ViewWillEnter {
     this.isGettingLocation = true;
     await this.showToast('📡 Obtention de votre position GPS...', 'primary', 1500);
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
+    const onSuccess = async (position: GeolocationPosition) => {
+      this.ngZone.run(async () => {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
 
@@ -194,13 +195,32 @@ export class ProfileComponent implements OnInit, ViewWillEnter {
         this.gpsLabel = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
         this.isGettingLocation = false;
         await this.showToast(`✅ Position détectée : ${lat.toFixed(4)}, ${lng.toFixed(4)}`, 'success');
-      },
-      async (error) => {
+      });
+    };
+
+    const onError = async (error: GeolocationPositionError) => {
+      this.ngZone.run(async () => {
         this.isGettingLocation = false;
         if (error.code === error.PERMISSION_DENIED) {
           await this.showToast('⛔ Accès à la localisation refusé. Autorisez l\'accès dans les paramètres.', 'danger');
         } else {
           await this.showToast('⚠️ Impossible d\'obtenir votre position. Réessayez.', 'warning');
+        }
+      });
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      onSuccess,
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          onError(error);
+        } else {
+          // Fallback sans haute précision si le GPS haute précision échoue ou expire
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            onError,
+            { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+          );
         }
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
