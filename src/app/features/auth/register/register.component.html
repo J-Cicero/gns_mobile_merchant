@@ -1,188 +1,237 @@
 <div class="ion-page">
-<ion-content scroll-y="true" class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
-  <div class="px-6 py-12">
-    <!-- Header Section -->
-    <div class="mb-8 text-center">
-      <div class="w-16 h-16 mx-auto bg-indigo-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/30">
-        <!-- Icon for Merchant -->
-        <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+  <ion-content scroll-y="true" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+    <div class="min-h-full bg-white dark:bg-slate-900 px-5 pt-6 pb-10 flex flex-col max-w-md w-full mx-auto">
+
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between mb-5">
+        <button *ngIf="currentStep > 1" type="button" (click)="prevStep()"
+                class="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <a *ngIf="currentStep === 1" routerLink="/auth/login" routerDirection="back"
+           class="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 p-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+            <img src="assets/logos/logo-studcash-1.png" alt="studCASH" class="w-full h-full object-contain">
+          </div>
+          <span class="text-sm font-black text-slate-900 dark:text-white tracking-tight">
+            Espace <span class="text-blue-600 dark:text-blue-400">Marchand</span>
+          </span>
+        </div>
+
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">
+          Étape {{ currentStep }}/2
+        </span>
+      </div>
+
+      <!-- 2-Segment Progress Bar -->
+      <div class="grid grid-cols-2 gap-2 mb-6">
+        <div class="h-1.5 rounded-full transition-colors duration-300"
+             [ngClass]="currentStep >= 1 ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-700'"></div>
+        <div class="h-1.5 rounded-full transition-colors duration-300"
+             [ngClass]="currentStep >= 2 ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-700'"></div>
+      </div>
+
+      <!-- Error Box -->
+      <div *ngIf="errorMessage" class="mb-5 p-3.5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-      </div>
-      <h1 class="text-3xl font-extrabold tracking-tight">Inscription Marchand</h1>
-      <p class="text-slate-500 dark:text-slate-400 mt-2 font-medium">ÉTAPE {{ currentStep }} SUR 2</p>
-    </div>
-
-    <!-- Error Box -->
-    <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start">
-      <svg class="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <p class="text-sm font-bold text-red-700 dark:text-red-400">{{ errorMessage }}</p>
-    </div>
-
-    <!-- Form Section -->
-    <form (ngSubmit)="onSubmit()" class="space-y-6 flex-1">
-      
-      <!-- STEP 1: Personal Info -->
-      <div *ngIf="currentStep === 1" class="space-y-5 fade-in">
-        <h3 class="text-lg font-bold border-b border-slate-200 dark:border-slate-700 pb-2 mb-4">Gérant / Propriétaire</h3>
-        
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Nom</label>
-            <input type="text" [(ngModel)]="registrationData.lastName" name="lastName" required
-              class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-              placeholder="Ex: DOSSO">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Prénom</label>
-            <input type="text" [(ngModel)]="registrationData.firstName" name="firstName" required
-              class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-              placeholder="Ex: Marc">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Email</label>
-          <input type="email" [(ngModel)]="registrationData.email" name="email" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="marchand@exemple.com">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Téléphone</label>
-          <input type="tel" [(ngModel)]="registrationData.phoneNumber" name="phoneNumber" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="+228 90 00 00 00">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Date de Naissance</label>
-          <input type="date" [(ngModel)]="registrationData.birthDate" name="birthDate" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Lieu de Naissance</label>
-          <input type="text" [(ngModel)]="registrationData.birthPlace" name="birthPlace" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="Ex: Lomé">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Mot de passe</label>
-          <input type="password" [(ngModel)]="registrationData.password" name="password" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="••••••••">
-        </div>
+        <p class="text-sm font-medium text-red-700 dark:text-red-300">{{ errorMessage }}</p>
       </div>
 
-      <!-- STEP 2: Boutique & Bank Info -->
-      <div *ngIf="currentStep === 2" class="space-y-5 fade-in">
-        <h3 class="text-lg font-bold border-b border-slate-200 dark:border-slate-700 pb-2 mb-4">Votre Commerce / Boutique</h3>
-        
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Nom de la Boutique / Commerce *</label>
-          <input type="text" [(ngModel)]="registrationData.businessName" (ngModelChange)="saveState()" name="businessName" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="Ex: Cafétéria Campus, Librairie Centrale...">
-        </div>
+      <!-- Form Section -->
+      <form (ngSubmit)="nextStep()" class="flex-1 flex flex-col">
 
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Numéro RCCM / NIF (Optionnel)</label>
-          <input type="text" [(ngModel)]="registrationData.registrationNumber" (ngModelChange)="saveState()" name="registrationNumber"
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="Ex: TG-LOM-2024-B-0123">
-        </div>
-
-        <h3 class="text-lg font-bold border-b border-slate-200 dark:border-slate-700 pb-2 mb-4 mt-6">Compte de Liquidation Bancaire</h3>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mb-2">Sélectionnez la banque où virer automatiquement vos encaissements.</p>
-        
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Banque</label>
-          <select [(ngModel)]="registrationData.bankTrackingId" (ngModelChange)="saveState()" name="bankTrackingId" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all">
-            <option value="" disabled selected>Sélectionner une banque</option>
-            <option *ngFor="let banque of banques" [value]="banque.trackingId">{{ banque.name }}</option>
-          </select>
-        </div>
-
-        <div *ngIf="registrationData.bankTrackingId">
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Numéro de Compte</label>
-          <input type="text" [(ngModel)]="registrationData.accountNumber" (ngModelChange)="saveState()" name="accountNumber" required
-            class="w-full px-4 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-400" 
-            placeholder="Ex: 0123456789">
-        </div>
-
-        <div *ngIf="registrationData.bankTrackingId" class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Relevé d'Identité Bancaire (RIB)</label>
-            <span *ngIf="ribFile" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Prêt</span>
+        <!-- STEP 1: Personal Info -->
+        <div *ngIf="currentStep === 1" class="space-y-4 fade-in">
+          <div class="mb-2">
+            <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Gérant / Propriétaire</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Créez votre accès commerçant sécurisé.</p>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer border border-indigo-200 transition-all text-center">
-              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span>Prendre photo</span>
-              <input type="file" (change)="onRibSelected($event)" accept="image/*" capture="environment" class="hidden">
-            </label>
-
-            <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer border border-slate-200 transition-all text-center">
-              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 013 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              <span>Fichier / PDF</span>
-              <input type="file" (change)="onRibSelected($event)" accept="image/*,application/pdf,.pdf" class="hidden">
-            </label>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Nom</label>
+              <input type="text" [(ngModel)]="registrationData.lastName" name="lastName" required
+                     class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                     placeholder="Ex: DOSSO">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Prénom</label>
+              <input type="text" [(ngModel)]="registrationData.firstName" name="firstName" required
+                     class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                     placeholder="Ex: Marc">
+            </div>
           </div>
 
-          <div *ngIf="ribFile" class="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-200/80 dark:border-slate-700">
-            <img *ngIf="ribPreviewUrl" [src]="ribPreviewUrl" alt="Aperçu RIB" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0">
-            <div *ngIf="!ribPreviewUrl" class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold text-xs shrink-0">PDF</div>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ ribFile.name }}</p>
-              <p class="text-[11px] text-emerald-600 font-semibold">RIB enregistré</p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Adresse e-mail</label>
+            <input type="email" [(ngModel)]="registrationData.email" name="email" required
+                   class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                   placeholder="marchand@exemple.com">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Téléphone</label>
+            <input type="tel" [(ngModel)]="registrationData.phoneNumber" name="phoneNumber" required
+                   class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                   placeholder="+228 90 00 00 00">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Date de naissance</label>
+              <input type="date" [(ngModel)]="registrationData.birthDate" name="birthDate" required
+                     class="w-full px-3.5 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Lieu de naissance</label>
+              <input type="text" [(ngModel)]="registrationData.birthPlace" name="birthPlace" required
+                     class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                     placeholder="Ex: Lomé">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Mot de passe</label>
+            <div class="relative">
+              <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="registrationData.password" name="password" required
+                     class="w-full px-4 py-3.5 pr-12 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                     placeholder="••••••••">
+              <button type="button" (click)="togglePasswordVisibility()"
+                      class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors">
+                <svg *ngIf="!showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg *ngIf="showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.978 9.978 0 013.27-1.564m5.858.908A9.978 9.978 0 0118.437 6.97M21 21l-3.29-3.29" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>
+
+        <!-- STEP 2: Boutique & Bank Info -->
+        <div *ngIf="currentStep === 2" class="space-y-4 fade-in">
+          <div class="mb-2">
+            <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Votre commerce</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Configurez votre boutique et votre compte de liquidation.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Nom de la boutique / commerce *</label>
+            <input type="text" [(ngModel)]="registrationData.businessName" (ngModelChange)="saveState()" name="businessName" required
+                   class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                   placeholder="Ex: Cafétéria Campus, Librairie Centrale...">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Numéro RCCM / NIF (optionnel)</label>
+            <input type="text" [(ngModel)]="registrationData.registrationNumber" (ngModelChange)="saveState()" name="registrationNumber"
+                   class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                   placeholder="Ex: TG-LOM-2024-B-0123">
+          </div>
+
+          <div class="border-t border-slate-200 dark:border-slate-800 pt-4 mt-2">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Compte de liquidation bancaire</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-3">Sélectionnez la banque où virer vos encaissements.</p>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Banque</label>
+                <select [(ngModel)]="registrationData.bankTrackingId" (ngModelChange)="saveState()" name="bankTrackingId" required
+                        class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all">
+                  <option value="" disabled selected>Sélectionner une banque</option>
+                  <option *ngFor="let banque of banques" [value]="banque.trackingId">{{ banque.name }}</option>
+                </select>
+              </div>
+
+              <div *ngIf="registrationData.bankTrackingId">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-0.5">Numéro de compte</label>
+                <input type="text" [(ngModel)]="registrationData.accountNumber" (ngModelChange)="saveState()" name="accountNumber" required
+                       class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all placeholder-slate-400"
+                       placeholder="Ex: 0123456789">
+              </div>
+
+              <div *ngIf="registrationData.bankTrackingId" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-slate-800 dark:text-slate-200">Relevé d'Identité Bancaire (RIB)</label>
+                  <span *ngIf="ribFile" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Prêt</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs cursor-pointer border border-blue-200 transition-all text-center">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Prendre photo</span>
+                    <input type="file" (change)="onRibSelected($event)" accept="image/*" capture="environment" class="hidden">
+                  </label>
+
+                  <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer border border-slate-200 transition-all text-center">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Fichier / PDF</span>
+                    <input type="file" (change)="onRibSelected($event)" accept="image/*,application/pdf,.pdf" class="hidden">
+                  </label>
+                </div>
+
+                <div *ngIf="ribFile" class="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                  <img *ngIf="ribPreviewUrl" [src]="ribPreviewUrl" alt="Aperçu RIB" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0">
+                  <div *ngIf="!ribPreviewUrl" class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold text-xs shrink-0">PDF</div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ ribFile.name }}</p>
+                    <p class="text-[11px] text-emerald-600 font-semibold">RIB enregistré</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="pt-6 flex gap-3 mt-auto">
+          <button *ngIf="currentStep === 2" type="button" (click)="prevStep()"
+                  class="w-1/3 py-4 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-2xl border border-slate-200 dark:border-slate-700 transition-all active:scale-[0.98]">
+            Retour
+          </button>
+
+          <button *ngIf="currentStep === 1" type="button" (click)="nextStep()"
+                  class="w-full py-4 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-600/20 transition-all active:scale-[0.98]">
+            Continuer
+          </button>
+
+          <button *ngIf="currentStep === 2" type="submit" [disabled]="isSubmitting"
+                  class="flex-1 py-4 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-600/20 transition-all active:scale-[0.98] disabled:opacity-70 flex justify-center items-center">
+            <svg *ngIf="isSubmitting" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span *ngIf="!isSubmitting">Créer mon compte</span>
+            <span *ngIf="isSubmitting">Création...</span>
+          </button>
+        </div>
+
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center" *ngIf="currentStep === 1">
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Déjà partenaire ?
+          <a routerLink="/auth/login" routerDirection="back" class="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer ml-1">Connectez-vous</a>
+        </p>
       </div>
 
-      <!-- Navigation Buttons -->
-      <div class="pt-6 flex space-x-3 mt-auto">
-        <button *ngIf="currentStep === 2" type="button" (click)="prevStep()" 
-          class="w-1/3 py-4 px-4 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold rounded-xl border border-slate-200 dark:border-slate-700 transition-all active:scale-[0.98]">
-          Retour
-        </button>
-        
-        <button *ngIf="currentStep === 1" type="button" (click)="nextStep()" 
-          class="w-full py-4 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 transition-all active:scale-[0.98]">
-          Continuer
-        </button>
-
-        <button *ngIf="currentStep === 2" type="submit" (click)="nextStep()" [disabled]="isSubmitting" 
-          class="flex-1 py-4 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 transition-all active:scale-[0.98] disabled:opacity-70 flex justify-center items-center">
-          <svg *ngIf="isSubmitting" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <span *ngIf="!isSubmitting">Créer mon compte</span>
-          <span *ngIf="isSubmitting">Création...</span>
-        </button>
-      </div>
-
-    </form>
-
-    <div class="mt-8 text-center" *ngIf="currentStep === 1">
-      <p class="text-sm text-slate-500 dark:text-slate-400">
-        Déjà partenaire ? 
-        <a routerLink="/auth/login" routerDirection="back" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline" style="cursor: pointer;">Connectez-vous</a>
-      </p>
     </div>
-
-  </div>
-</ion-content>
+  </ion-content>
 </div>

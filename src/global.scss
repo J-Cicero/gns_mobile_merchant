@@ -164,5 +164,30 @@ html.dark, html.ion-palette-dark {
 }
 
 /* --- 5. Custom Page Backgrounds --- */
-.auth-bg { --background: var(--ion-color-step-50, #f8fafc); }
+.auth-bg { --background: #ffffff; }
 html.dark .auth-bg, html.ion-palette-dark .auth-bg { --background: #0f172a; /* slate-900 */ }
+
+/* =========================================================================
+ * 💻 ADAPTATION PC / TABLETTE — Conteneur centré proportionné
+ * ========================================================================= */
+@media (min-width: 768px) {
+  body {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  }
+  html.dark body {
+    background: #020617;
+  }
+  ion-app {
+    max-width: 480px;
+    margin: 0 auto;
+    left: 0;
+    right: 0;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.10);
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+  }
+  html.dark ion-app {
+    border-color: #1e293b;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  }
+}

@@ -12,14 +12,9 @@ export class ThemeService {
   }
 
   private initializeTheme() {
-    // Vérifier les préférences sauvegardées ou celles du système
+    // Mode clair (blanc dominant) par défaut ; sombre uniquement si choisi explicitement
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      this.isDarkMode = savedTheme === 'dark';
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      this.isDarkMode = prefersDark;
-    }
+    this.isDarkMode = savedTheme === 'dark';
     this.applyTheme();
   }
 
